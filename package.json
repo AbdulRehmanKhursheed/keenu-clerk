@@ -1,0 +1,21 @@
+{
+  "name": "keenu-identity",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.30.3",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "dev:admin": "pnpm --filter admin-web dev",
+    "dev:merchant": "pnpm --filter merchant-web dev",
+    "dev:storefront": "pnpm --filter storefront-web dev"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

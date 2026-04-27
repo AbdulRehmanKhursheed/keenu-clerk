@@ -1,0 +1,6 @@
+Name: keenu-api
+Host: 0.0.0.0
+Port: 8888
+
+# Clerk keys come from env vars (see .env.example).
+# Secrets are never in YAML.

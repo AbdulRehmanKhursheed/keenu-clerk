@@ -1,0 +1,215 @@
+syntax = "v1"
+
+info (
+	title:   "Keenu One Identity API"
+	desc:    "Identity domain API for Keenu One platform"
+	version: "3.0"
+)
+
+// ─── Common Types ───────────────────────────────────────────────────
+type (
+	HealthResp {
+		Status string `json:"status"`
+	}
+)
+
+// ─── Merchant Types ─────────────────────────────────────────────────
+type (
+	MerchantMeResp {
+		UserID             string   `json:"user_id"`
+		Email              string   `json:"email"`
+		DisplayName        string   `json:"display_name"`
+		OrgID              string   `json:"org_id"`
+		OrgName            string   `json:"org_name"`
+		OrgSlug            string   `json:"org_slug"`
+		PrimaryBranchID    string   `json:"primary_branch_id"`
+		AuthorizedBranches []string `json:"authorized_branches"`
+		Role               string   `json:"role"`
+		Permissions        []string `json:"permissions"`
+	}
+	OrgResp {
+		ID        string `json:"id"`
+		Slug      string `json:"slug"`
+		LegalName string `json:"legal_name"`
+		NTN       string `json:"ntn,omitempty"`
+		Phone     string `json:"phone,omitempty"`
+		Email     string `json:"email,omitempty"`
+	}
+	BranchResp {
+		ID       string `json:"id"`
+		Name     string `json:"name"`
+		Address  string `json:"address,omitempty"`
+		Phone    string `json:"phone,omitempty"`
+		Timezone string `json:"timezone"`
+	}
+	BranchListResp {
+		Branches []BranchResp `json:"branches"`
+	}
+	CreateBranchReq {
+		Name     string `json:"name"`
+		Address  string `json:"address,optional"`
+		Phone    string `json:"phone,optional"`
+		Timezone string `json:"timezone,optional"`
+	}
+	EmployeeResp {
+		ID                 string   `json:"id"`
+		Email              string   `json:"email"`
+		DisplayName        string   `json:"display_name"`
+		PrimaryBranchID    string   `json:"primary_branch_id"`
+		AuthorizedBranches []string `json:"authorized_branches"`
+		Role               string   `json:"role"`
+		IsActive           bool     `json:"is_active"`
+	}
+	EmployeeListResp {
+		Employees []EmployeeResp `json:"employees"`
+	}
+	CreateEmployeeReq {
+		Email              string   `json:"email"`
+		DisplayName        string   `json:"display_name"`
+		Phone              string   `json:"phone,optional"`
+		Password           string   `json:"password"`
+		Role               string   `json:"role"`
+		PrimaryBranchID    string   `json:"primary_branch_id"`
+		AuthorizedBranches []string `json:"authorized_branches,optional"`
+	}
+	UpdateEmployeeReq {
+		ID                 string   `path:"id"`
+		Role               string   `json:"role,optional"`
+		PrimaryBranchID    string   `json:"primary_branch_id,optional"`
+		AuthorizedBranches []string `json:"authorized_branches,optional"`
+		IsActive           *bool    `json:"is_active,optional"`
+	}
+	EmployeeIDReq {
+		ID string `path:"id"`
+	}
+	RoleResp {
+		Role        string   `json:"role"`
+		Permissions []string `json:"permissions"`
+	}
+	RoleListResp {
+		Roles []RoleResp `json:"roles"`
+	}
+	RoleKeyReq {
+		Role string `path:"role"`
+	}
+	UpdateRolePermissionsReq {
+		Role        string   `path:"role"`
+		Permissions []string `json:"permissions"`
+	}
+)
+
+// ─── Admin / Onboarding Types ───────────────────────────────────────
+type (
+	OnboardOrgReq {
+		Name          string             `json:"name"`
+		Slug          string             `json:"slug"`
+		LegalName     string             `json:"legal_name"`
+		NTN           string             `json:"ntn,optional"`
+		ContactPhone  string             `json:"contact_phone,optional"`
+		ContactEmail  string             `json:"contact_email,optional"`
+		OwnerEmail    string             `json:"owner_email"`
+		OwnerName     string             `json:"owner_name"`
+		OwnerPassword string             `json:"owner_password"`
+		Branches      []OnboardBranchReq `json:"branches,optional"`
+	}
+	OnboardBranchReq {
+		Name    string `json:"name"`
+		Address string `json:"address,optional"`
+		Phone   string `json:"phone,optional"`
+	}
+	OnboardOrgResp {
+		OrgID    string   `json:"org_id"`
+		Slug     string   `json:"slug"`
+		OwnerID  string   `json:"owner_id"`
+		Branches []string `json:"branch_ids"`
+	}
+)
+
+// ─── Consumer Types ─────────────────────────────────────────────────
+type (
+	ConsumerMeResp {
+		ID          string `json:"id"`
+		Email       string `json:"email"`
+		DisplayName string `json:"display_name"`
+		Phone       string `json:"phone,omitempty"`
+	}
+	ConsumerProfileResp {
+		OrgSlug     string `json:"org_slug"`
+		OrgName     string `json:"org_name"`
+		LoyaltyTier string `json:"loyalty_tier"`
+	}
+	OrgSlugReq {
+		Slug string `path:"slug"`
+	}
+)
+
+// ─── Routes ─────────────────────────────────────────────────────────
+// Public (no auth)
+service keenu-api {
+	@handler HealthHandler
+	get /api/health returns (HealthResp)
+}
+
+// Merchant protected endpoints (Zitadel JWT required)
+@server (
+	group:      merchant
+	prefix:     /api/merchant
+	middleware: AuthMiddleware
+)
+service keenu-api {
+	@handler MerchantMeHandler
+	get /me returns (MerchantMeResp)
+
+	@handler GetOrgHandler
+	get /org returns (OrgResp)
+
+	@handler ListBranchesHandler
+	get /branches returns (BranchListResp)
+
+	@handler CreateBranchHandler
+	post /branches (CreateBranchReq) returns (BranchResp)
+
+	@handler ListEmployeesHandler
+	get /employees returns (EmployeeListResp)
+
+	@handler CreateEmployeeHandler
+	post /employees (CreateEmployeeReq) returns (EmployeeResp)
+
+	@handler UpdateEmployeeHandler
+	put /employees/:id (UpdateEmployeeReq) returns (EmployeeResp)
+
+	@handler DeleteEmployeeHandler
+	delete /employees/:id (EmployeeIDReq)
+
+	@handler ListRolesHandler
+	get /roles returns (RoleListResp)
+
+	@handler UpdateRolePermissionsHandler
+	put /roles/:role (UpdateRolePermissionsReq) returns (RoleResp)
+}
+
+// Admin endpoints (Zitadel JWT required, platform admin only)
+@server (
+	group:      admin
+	prefix:     /api/admin
+	middleware: AuthMiddleware
+)
+service keenu-api {
+	@handler OnboardOrganizationHandler
+	post /organizations (OnboardOrgReq) returns (OnboardOrgResp)
+}
+
+// Consumer protected endpoints (Zitadel JWT required)
+@server (
+	group:      consumer
+	prefix:     /api/consumer
+	middleware: AuthMiddleware
+)
+service keenu-api {
+	@handler ConsumerMeHandler
+	get /me returns (ConsumerMeResp)
+
+	@handler GetConsumerProfileHandler
+	get /profile/:slug (OrgSlugReq) returns (ConsumerProfileResp)
+}
+

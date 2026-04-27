@@ -1,0 +1,21 @@
+Name: keenu-api
+Host: 0.0.0.0
+Port: 8080
+
+DataSource: postgres://keenu:keenu_dev@localhost:5432/keenu_one?sslmode=disable
+
+ZitadelMerchant:
+  Domain: kababjees-5gpm3k.us1.zitadel.cloud
+  Port: 443
+  KeyPath: ./keys/merchant-sa-key.json
+  ApiKeyPath: ./keys/merchant-api-key.json
+  ProjectID: "369828507410270614"
+  AppClientID: "369841560285710742"
+
+ZitadelConsumer:
+  Domain: ""
+  Port: 443
+  KeyPath: ""
+  ApiKeyPath: ""
+  ProjectID: ""
+  AppClientID: ""
